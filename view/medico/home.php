@@ -57,13 +57,14 @@ if ($area_atuacao_id) {
         </div>
     </div>
     
-    <div class="menu">
-        <a href="home.php">Início</a> |
-        <a href="exames.php">Exames</a> |
-        <a href="consultas.php">Consultas</a> |
-        <a href="internacoes.php">Internações</a> |
-        <a href="notificacoes.php">Notificações</a>
-    </div>
+<div>
+    <a href="home.php">Início</a> |
+    <a href="exames.php">Exames</a> |
+    <a href="consultas.php">Consultas</a> |
+    <a href="agendar_consulta.php">Agendar Consulta</a> | <!-- LINK ADICIONADO -->
+    <a href="internacoes.php">Internações</a> |
+    <a href="notificacoes.php">Notificações</a>
+</div>
     
     <div class="welcome">
         <h2>Bem-vindo, Dr. <?php echo $_SESSION['usuario_nome']; ?></h2>

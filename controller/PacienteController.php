@@ -1,8 +1,9 @@
 <?php
-require_once '../model/ConsultaModel.php';
-require_once '../model/ExameModel.php';
-require_once '../model/InternacaoModel.php';
-require_once '../model/UsuarioModel.php';
+require_once __DIR__ . '/../model/ConsultaModel.php';
+require_once __DIR__ . '/../model/ExameModel.php';
+require_once __DIR__ . '/../model/InternacaoModel.php';
+require_once __DIR__ . '/../model/UsuarioModel.php';
+require_once __DIR__ . '/../model/NotificacaoModel.php';
 
 class PacienteController {
     private $consultaModel;
@@ -19,26 +20,37 @@ class PacienteController {
         $this->internacaoModel = new InternacaoModel($pdo);
         $this->usuarioModel = new UsuarioModel($pdo);
         
-        // Tentar criar o model de notificações, mas não falhar se a tabela não existir
         try {
             $this->notificacaoModel = new NotificacaoModel($pdo);
         } catch (Exception $e) {
             $this->notificacaoModel = null;
         }
     }
-
+    
     public function agendarConsulta() {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $medico_id = $_POST['medico_id'];
             $data_agendamento = $_POST['data_agendamento'];
             
-            // Verificar se o horário está disponível
             if (!$this->consultaModel->verificarDisponibilidade($medico_id, $data_agendamento)) {
                 return "Este horário já está reservado, selecione outro.";
             }
 
-            // Simular agendamento (você precisará implementar isso)
-            return "Consulta agendada com sucesso! (Simulação)";
+            try {
+                $sucesso = $this->consultaModel->agendarConsulta(
+                    $_SESSION['usuario_id'],
+                    $medico_id,
+                    $data_agendamento
+                );
+                
+                if ($sucesso) {
+                    return "Consulta agendada com sucesso!";
+                } else {
+                    return "Erro ao agendar consulta.";
+                }
+            } catch (Exception $e) {
+                return "Erro: " . $e->getMessage();
+            }
         }
         return null;
     }
@@ -81,28 +93,24 @@ class PacienteController {
     }
 
     public function verificarLembretes() {
-        // Se não tem model de notificações, não faz nada
         if (!$this->notificacaoModel) {
             return;
         }
 
         $usuario_id = $_SESSION['usuario_id'];
-        
-        // Buscar consultas que acontecerão em até 24 horas
         $agora = date('Y-m-d H:i:s');
         $amanha = date('Y-m-d H:i:s', strtotime('+24 hours'));
         
         try {
             $consultas_proximas = $this->consultaModel->buscarProximasPorPaciente($usuario_id, $agora, $amanha);
             foreach ($consultas_proximas as $consulta) {
-                // Verificar se já existe notificação para esta consulta
                 $existe_notificacao = $this->notificacaoModel->verificarNotificacaoExistente(
                     $usuario_id, 
                     'lembrete_consulta_' . $consulta['id']
                 );
                 
                 if (!$existe_notificacao) {
-                    $mensagem = "Lembrete: Você tem uma consulta agendada para " . 
+                    $mensagem = "Lembrete: Consulta agendada para " . 
                                 date('d/m/Y H:i', strtotime($consulta['data_agendamento'])) . 
                                 " com Dr. " . $consulta['medico_nome'];
                     
@@ -114,31 +122,8 @@ class PacienteController {
                     );
                 }
             }
-            
-            // Buscar exames que acontecerão em até 24 horas
-            $exames_proximos = $this->exameModel->buscarProximosPorPaciente($usuario_id, $agora, $amanha);
-            foreach ($exames_proximos as $exame) {
-                // Verificar se já existe notificação para este exame
-                $existe_notificacao = $this->notificacaoModel->verificarNotificacaoExistente(
-                    $usuario_id, 
-                    'lembrete_exame_' . $exame['id']
-                );
-                
-                if (!$existe_notificacao) {
-                    $mensagem = "Lembrete: Você tem um exame de " . $exame['tipo_exame'] . 
-                                " agendado para " . date('d/m/Y H:i', strtotime($exame['data_agendamento'])) . 
-                                " com Dr. " . $exame['medico_nome'];
-                    
-                    $this->notificacaoModel->criarNotificacao(
-                        $usuario_id, 
-                        $mensagem, 
-                        'lembrete_exame',
-                        'lembrete_exame_' . $exame['id']
-                    );
-                }
-            }
         } catch (Exception $e) {
-            // Ignora erros para não quebrar a aplicação
+            // Ignora erros
         }
     }
 }

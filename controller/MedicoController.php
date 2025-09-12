@@ -6,6 +6,7 @@ require_once __DIR__ . '/../model/UsuarioModel.php';
 class MedicoController {
     private $medicoModel;
     private $usuarioModel;
+    private $pdo;
 
     public function __construct($pdo) {
         $this->medicoModel = new MedicoModel($pdo);

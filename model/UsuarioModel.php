@@ -153,5 +153,18 @@ class UsuarioModel
             'area_atuacao_id' => $area_atuacao_id
         ]);
     }
+
+public function listarPorTipo($tipo) {
+    try {
+        $sql = "SELECT id, nome, email FROM usuarios WHERE tipo = :tipo AND ativo = 1 ORDER BY nome";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':tipo', $tipo);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Erro ao listar usuários por tipo: " . $e->getMessage());
+        return [];
+    }
+}
 }
 ?>

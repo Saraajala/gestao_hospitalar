@@ -138,8 +138,7 @@ $area_atuacao_atual = $medicoModel->buscarAreaAtuacaoMedico($_SESSION['usuario_i
     
     <div>
         <h3>Alterar Senha</h3>
-        <p>Para alterar sua senha, entre em contato com o administrador do sistema.</p>
-        <p>Ou acesse: <a href="../../recuperar_senha.php">Recuperar Senha</a></p>
+        <p>Para alterar a senha acesse: <a href="../../recuperar_senha.php">Recuperar Senha</a></p>
     </div>
 </body>
 </html>
